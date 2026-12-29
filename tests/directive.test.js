@@ -279,6 +279,29 @@ test('updated re-wires listeners when debounce-events changes', (t, done) => {
   el.fire('click', makeEvent('clicked'))
 })
 
+test('still hears an event when an earlier listener re-renders the element', (t, done) => {
+  const directive = vueDebounce({})
+  // A real EventTarget skips listeners that are removed partway through an event, makeEl does not
+  const el = Object.assign(new EventTarget(), { value: '' })
+  const values = []
+  const binding = { value: (value) => values.push(value), arg: '20ms', modifiers: {} }
+  const vnode = { props: { 'debounce-events': 'input' } }
+
+  // Stands in for v-model, which re-renders before v-debounce gets the event
+  el.addEventListener('input', () => directive.updated(el, binding, vnode, {}))
+  directive.created(el, binding, vnode)
+
+  el.value = 'h'
+  el.dispatchEvent(new Event('input'))
+  el.value = 'hi'
+  el.dispatchEvent(new Event('input'))
+
+  setTimeout(() => {
+    assert.deepEqual(values, ['hi'])
+    done()
+  }, 60)
+})
+
 test('unmounted cancels any pending call and removes the event listeners', (t, done) => {
   const directive = vueDebounce({})
   const el = makeEl()
