@@ -1,5 +1,12 @@
 # Change Log
 
+## v6.0.1
+
+### Fixed
+
+- The directive could miss events when something else on the element re-rendered it during the same event, like `v-model` with `debounce-events="input"`
+  - The `updated` hook added in v6.0.0 swapped its event listeners on every re-render, now we check if the events actually change
+
 ## v6.0.0
 
 ### New

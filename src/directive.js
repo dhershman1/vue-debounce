@@ -99,13 +99,18 @@ export default function ({
 
         const newEvents = mapOutListeningEvents(newVnode.props, listenTo)
 
-        events.forEach(e => {
-          el.removeEventListener(e, handler)
-        })
-        events = newEvents
-        events.forEach(e => {
-          el.addEventListener(e, handler)
-        })
+        // Only swap the listeners if the events actually changed
+        // Since a re-render can happen partway through an event (v-model does this)
+        // And the browser skips any listener that gets removed before its turn
+        if (newEvents.join() !== events.join()) {
+          events.forEach(e => {
+            el.removeEventListener(e, handler)
+          })
+          events = newEvents
+          events.forEach(e => {
+            el.addEventListener(e, handler)
+          })
+        }
       }
 
       el._vueDebounceCleanup = () => {
